@@ -1,4 +1,5 @@
 use std::collections::{HashMap, HashSet};
+use advent_of_code::count;
 
 advent_of_code::solution!(1);
 
@@ -8,13 +9,8 @@ fn parse(input: &str) -> Vec<u64> {
 
 pub fn part_one(input: &str) -> Option<u64> {
     let input = parse(input);
-    let mut counts: HashMap<u64, u64> = HashMap::new();
 
-    for num in input {
-        let count = counts.entry(num).or_insert(0);
-        *count += 1;
-    }
-
+    let counts = count(input);
     let mut counts = counts.iter().collect::<Vec<(&u64, &u64)>>();
     counts.sort_by(| (_, count1), (_, count2) | count2.cmp(count1)); // so sorts big to small
 
@@ -23,13 +19,8 @@ pub fn part_one(input: &str) -> Option<u64> {
 
 pub fn part_two(input: &str) -> Option<u64> {
     let input = parse(input);
-    let mut counts: HashMap<u64, u64> = HashMap::new();
-
-    for num in input {
-        let count = counts.entry(num).or_insert(0);
-        *count += 1;
-    }
-
+    
+    let counts = count(input);
     let mut counts = counts.iter().collect::<Vec<(&u64, &u64)>>();
     counts.sort_by(| (_, count1), (_, count2) | count1.cmp(count2)); // so sorts big to small
 
