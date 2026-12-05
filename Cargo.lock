@@ -22,6 +22,7 @@ name = "advent_of_code"
 version = "0.12.0"
 dependencies = [
  "chrono",
+ "colored-print",
  "dhat",
  "pico-args",
  "tinyjson",
@@ -102,6 +103,16 @@ dependencies = [
  "num-traits",
  "wasm-bindgen",
  "windows-targets 0.52.6",
+]
+
+[[package]]
+name = "colored-print"
+version = "1.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a60c38f986f6d9e7261841a92fb94d027b8cbd3dede71050231394dd362e3ab1"
+dependencies = [
+ "quote",
+ "syn",
 ]
 
 [[package]]
