@@ -57,7 +57,7 @@ fn build_grid(lights: Vec<HashSet<u16>>) -> Vec<Vec<u16>> {
 
         if lights[curr as usize].len() == 2 { // reached corner
             direction = direction.turn_clockwise();
-            dbg!(curr);
+            //dbg!(curr);
         }
 
         row += direction.row();
@@ -111,7 +111,7 @@ pub fn part_one(input: &str) -> Option<u16> {
     Some(result)
 }
 
-pub fn part_two(input: &str) -> Option<u16> {
+pub fn part_two(input: &str) -> Option<isize> {
     let lights = parse(input);
     let grid = build_grid(lights);
 
@@ -153,8 +153,8 @@ pub fn part_two(input: &str) -> Option<u16> {
 
     // DON' FORGET ROW,COL -> X,Y
 
-    dbg!((sx, sy));
-    Some(0)
+    //dbg!((sx, sy));
+    Some(sx * 100 + sy)
 }
 
 #[cfg(test)]
