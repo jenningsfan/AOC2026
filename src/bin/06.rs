@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use advent_of_code::{Direction, find_coords};
 
@@ -92,6 +92,105 @@ fn build_grid(lights: Vec<HashSet<u16>>) -> Vec<Vec<u16>> {
     grid
 }
 
+fn build_grid_find_coords(lights: Vec<HashSet<u16>>, points: [u16; 4]) -> [(isize, isize); 4] {
+    let mut coords_left = 4;
+    let mut coords = [(-1, -1); 4];
+    
+    let size = lights.len().isqrt();
+    let mut grid = vec![vec![0; size]; size];
+    let mut visited = HashSet::new();
+
+
+    // find corners
+    let top_left_corner = lights
+        .iter()
+        .enumerate()
+        .filter(|(_, conns)| conns.len() == 2)
+        .nth(0)
+        .expect("lights should not be empty");
+
+    grid[0][0] = top_left_corner.0 as u16;
+    visited.insert(grid[0][0]);
+
+    for (i, point) in points.iter().enumerate() {
+            if *point == grid[0][0] {
+                coords[i] = (0, 0);
+                coords_left -= 1;
+            }
+        }
+
+    if coords_left == 0 {
+        return coords;
+    }
+
+    // fill in edges
+    let mut last = grid[0][0];
+    let mut curr = *top_left_corner.1.iter().nth(0).expect("should not be empty");
+    let mut row = 0;
+    let mut col = 1;
+    let mut direction = Direction::Right;
+
+    while curr != grid[0][0] {
+        grid[row as usize][col as usize] = curr;
+        visited.insert(curr);
+
+        for (i, point) in points.iter().enumerate() {
+            if *point == curr {
+                coords[i] = (row, col);
+                coords_left -= 1;
+            }
+        }
+        if coords_left == 0 {
+            return coords;
+        }
+
+        if lights[curr as usize].len() == 2 { // reached corner
+            direction = direction.turn_clockwise();
+            //dbg!(curr);
+        }
+
+        row += direction.row();
+        col += direction.col();
+
+        let old = curr;
+        curr = *lights[curr as usize]
+            .iter()
+            .filter(|light| lights[**light as usize].len() <= 3 && **light != last)
+            .nth(0)
+            .expect("lights should not be empty");
+        last = old;
+    }
+
+    // fill in middle
+
+    for row in 1..size - 1 {
+        for col in 1..size - 1 {
+            let above = grid[row - 1][col];
+            let left = grid[row][col - 1];
+            let light = lights[above as usize]
+                .intersection(&lights[left as usize])
+                .filter(|l| lights[**l as usize].len() == 4 && !visited.contains(*l))
+                .nth(0)
+                .expect("there should be an intersection");
+
+            grid[row][col] = *light;
+            visited.insert(*light);
+
+            for (i, point) in points.iter().enumerate() {
+            if *point == *light {
+                coords[i] = (row as isize, col as isize);
+                coords_left -= 1;
+            }
+        }
+            if coords_left == 0 {
+                return coords;
+            }
+        }
+    }
+
+    coords
+}
+
 pub fn part_one(input: &str) -> Option<u16> {
     let lights = parse(input);
     let grid = build_grid(lights);
@@ -113,12 +212,15 @@ pub fn part_one(input: &str) -> Option<u16> {
 
 pub fn part_two(input: &str) -> Option<isize> {
     let lights = parse(input);
-    let grid = build_grid(lights);
+    //let grid = build_grid(lights);
 
-    let (x1, y1) = find_coords(0, &grid).expect("1 in grid").into();
-    let (x2, y2) = find_coords(1, &grid).expect("2 in grid");
-    let (x3, y3) = find_coords(2, &grid).expect("3 in grid");
-    let (qx, qy) = find_coords(1680, &grid).expect("1681 in grid");
+    let lights_ids = [0, 1, 2, 1680];
+    let coords: [(isize, isize); 4] = build_grid_find_coords(lights, lights_ids);
+
+    let (x1, y1) = coords[0];
+    let (x2, y2) = coords[1];
+    let (x3, y3) = coords[2];
+    let (qx, qy) = coords[3];
     //let (qx, qy) = find_coords(6, &grid).expect("1681 in grid");
 
     let (x1_dash, y1_dash) = (47, 30);
