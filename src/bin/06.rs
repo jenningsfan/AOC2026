@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use advent_of_code::Direction;
+use advent_of_code::{Direction, find_coords};
 
 advent_of_code::solution!(6);
 
@@ -31,6 +31,7 @@ fn parse(input: &str) -> Vec<HashSet<u16>> {
 fn build_grid(lights: Vec<HashSet<u16>>) -> Vec<Vec<u16>> {
     let size = lights.len().isqrt();
     let mut grid = vec![vec![0; size]; size];
+    let mut visited = HashSet::new();
 
     // find corners
     let top_left_corner = lights
@@ -41,6 +42,7 @@ fn build_grid(lights: Vec<HashSet<u16>>) -> Vec<Vec<u16>> {
         .expect("lights should not be empty");
 
     grid[0][0] = top_left_corner.0 as u16;
+    visited.insert(grid[0][0]);
 
     // fill in edges
     let mut last = grid[0][0];
@@ -51,8 +53,11 @@ fn build_grid(lights: Vec<HashSet<u16>>) -> Vec<Vec<u16>> {
 
     while curr != grid[0][0] {
         grid[row as usize][col as usize] = curr;
+        visited.insert(curr);
+
         if lights[curr as usize].len() == 2 { // reached corner
             direction = direction.turn_clockwise();
+            dbg!(curr);
         }
 
         row += direction.row();
@@ -75,11 +80,12 @@ fn build_grid(lights: Vec<HashSet<u16>>) -> Vec<Vec<u16>> {
             let left = grid[row][col - 1];
             let light = lights[above as usize]
                 .intersection(&lights[left as usize])
-                .filter(|l| lights[**l as usize].len() == 4)
+                .filter(|l| lights[**l as usize].len() == 4 && !visited.contains(*l))
                 .nth(0)
                 .expect("there should be an intersection");
 
             grid[row][col] = *light;
+            visited.insert(*light);
         }
     }
 
@@ -96,14 +102,59 @@ pub fn part_one(input: &str) -> Option<u16> {
         result = 2026;
     }
     
+    //dbg!(grid.into_iter().flatten().collect::<Vec<u16>>());
+
     //dbg!(&grid);
+    //print_grid(&grid);
     //dbg!(lights.len());
     
     Some(result)
 }
 
 pub fn part_two(input: &str) -> Option<u16> {
-    None
+    let lights = parse(input);
+    let grid = build_grid(lights);
+
+    let (x1, y1) = find_coords(0, &grid).expect("1 in grid").into();
+    let (x2, y2) = find_coords(1, &grid).expect("2 in grid");
+    let (x3, y3) = find_coords(2, &grid).expect("3 in grid");
+    let (qx, qy) = find_coords(1680, &grid).expect("1681 in grid");
+    //let (qx, qy) = find_coords(6, &grid).expect("1681 in grid");
+
+    let (x1_dash, y1_dash) = (47, 30);
+    let (x2_dash, y2_dash) = (29, 59);
+    let (x3_dash, y3_dash) = (56, 35);
+
+    // let (x1_dash, y1_dash) = (11, 20);
+    // let (x2_dash, y2_dash) = (10, 22);
+    // let (x3_dash, y3_dash) = (12, 20);
+
+    let alpha = x1 - x2;
+    let beta = x2 - x3;
+    let gamma = y1 - y2;
+    let delta = y2 - y3;
+    let alpha_dash = x1_dash - x2_dash;
+    let beta_dash  = x2_dash - x3_dash;
+    let gamma_dash = y1_dash - y2_dash;
+    let delta_dash  = y2_dash - y3_dash;
+ 
+    let det = alpha * delta - beta * gamma;
+    let a = ((alpha_dash * delta) - (beta_dash * gamma)) / det;
+    let b = ((alpha * beta_dash) - (alpha_dash * beta)) / det;
+    let c = x1_dash - a * x1 - b * y1;
+ 
+    let d = ((gamma_dash * delta) - (delta_dash * gamma)) / det;
+    let e = ((alpha * delta_dash) - (gamma_dash * beta)) / det;
+    let f = y1_dash - d * x1 - e * y1;
+
+
+    let sx = a * qx + b * qy + c;
+    let sy = d * qx + e * qy + f;
+
+    // DON' FORGET ROW,COL -> X,Y
+
+    dbg!((sx, sy));
+    Some(0)
 }
 
 #[cfg(test)]
@@ -112,13 +163,16 @@ mod tests {
 
     #[test]
     fn test_part_one() {
-        let result = part_one(&advent_of_code::template::read_file("examples", DAY));
+        let result = part_one(&advent_of_code::template::read_file_part("examples", DAY, 1));
         assert_eq!(result, Some(6));
+
+        let result = part_one(&advent_of_code::template::read_file_part("examples", DAY, 2));
+        assert_eq!(result, Some(13));
     }
 
     #[test]
     fn test_part_two() {
-        let result = part_two(&advent_of_code::template::read_file("examples", DAY));
-        assert_eq!(result, None);
+        let result = part_two(&advent_of_code::template::read_file_part("examples", DAY, 1));
+        assert_eq!(result, Some(100));
     }
 }
