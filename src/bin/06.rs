@@ -151,9 +151,6 @@ pub fn part_two(input: &str) -> Option<isize> {
     let sx = a * qx + b * qy + c;
     let sy = d * qx + e * qy + f;
 
-    // DON' FORGET ROW,COL -> X,Y
-
-    //dbg!((sx, sy));
     Some(sx * 100 + sy)
 }
 
